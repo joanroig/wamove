@@ -30,7 +30,7 @@ class AdbError(Exception):
 def _adb() -> str:
     exe = shutil.which("adb") or next((p for p in FALLBACK_ADB if os.path.isfile(p)), None)
     if not exe:
-        raise AdbError("adb not found; install it with: brew install --cask android-platform-tools")
+        raise AdbError("adb not found; install Android SDK Platform-Tools and add adb to your PATH")
     return exe
 
 

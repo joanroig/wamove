@@ -22,23 +22,20 @@ Nothing is uploaded anywhere. Both phones talk to the Mac over USB.
 ## Requirements
 
 - A Mac with the Xcode Command Line Tools (`xcode-select --install`)
-- [uv](https://docs.astral.sh/uv/) (`brew install uv`)
-- `adb` (`brew install --cask android-platform-tools`)
+- [uv](https://docs.astral.sh/uv/getting-started/installation/) from Astral's standalone installer or `brew install uv`. uv installs Python 3.13 and the locked Python dependencies.
+- `adb` on your PATH from [Google's Android SDK Platform-Tools for Mac](https://developer.android.com/tools/releases/platform-tools#downloads) or `brew install --cask android-platform-tools`.
+- Optional [FFmpeg](https://formulae.brew.sh/formula/ffmpeg) (`brew install ffmpeg`) for video thumbnails. macOS provides `sips` for photo thumbnails.
 - A USB cable for each phone
 - Free disk space for a full iPhone backup plus the Android media. `wamove doctor` shows both.
 - WhatsApp (not WhatsApp Business) on both phones, with the same phone number
 
-## Install
+## Run from this checkout
+
+From the checkout directory, define this function in the Terminal session where you will run the migration commands. It uses this branch and its lockfile.
 
 ```sh
-git clone https://github.com/alicin/wamove.git
-./wamove/install.sh
-```
-
-or, without cloning:
-
-```sh
-uv tool install --python 3.13 git+https://github.com/alicin/wamove.git
+wamove() { uv run --locked --no-dev --python 3.13 wamove "$@"; }
+wamove --help
 ```
 
 ## Moving your chats
@@ -55,6 +52,8 @@ wamove pull       # the chat backup and all media
 wamove decrypt    # asks for the 64-digit key
 ```
 
+If the oldest photos are stored separately, check Android's older `WhatsApp/Media/WhatsApp Images` folder or a saved copy. After `pull`, add missing originals under `~/wamove/android/Media/WhatsApp Images` (or under the work directory you chose). Preserve subfolders such as `Sent` and leave any existing files in place until you verify which photo the message references.
+
 ### 2. On the iPhone
 
 1. Install WhatsApp and register it with the same number. This signs WhatsApp out on the Android phone, which is expected. Skip restoring from iCloud.
@@ -69,8 +68,9 @@ Plug the iPhone into the Mac, unlock it and trust the Mac.
 wamove backup     # full backup, then a WhatsApp-only copy; asks for the backup password if backups are encrypted
 wamove inspect    # optional: what is on each side
 wamove build      # adds the Android chats to the WhatsApp-only copy
-wamove restore    # the iPhone restarts when done
 ```
+
+Review the media counts before restoring. They cover newly imported messages across all dates. If an earlier migration already put a message on the iPhone, wamove can skip it even if its attachment is missing. When you are ready, run `wamove restore`. The iPhone restarts when done.
 
 ### 3. After the restore
 
@@ -123,7 +123,7 @@ Not moved: system messages ("X joined"), deleted-message markers, call logs, rea
 
 Tested once, in September 2026, from a Pixel 10 Pro XL to an iPhone on iOS 27.0: 64 one-to-one chats with about 25,000 messages and 889 media files came across, with thumbnails, and media opened.
 
-- The history of **group chats** was written to the database but did not show up in WhatsApp after the restore. The cause is not known yet.
+- The original test had missing **group history**. This branch includes the [message-counter fix from PR #7](https://github.com/alicin/wamove/pull/7), whose author reported that two existing groups and their restored history appeared on iOS 27.2.1.
 - WhatsApp changes its database between versions. If `build` fails its checks, WhatsApp on the iPhone has probably changed something wamove does not know about yet. Please open an issue with the output of `wamove inspect`.
 
 ## Troubleshooting
