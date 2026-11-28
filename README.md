@@ -2,6 +2,8 @@
 
 Move WhatsApp chats and media from an Android phone to an iPhone that is **already set up**, without erasing the iPhone.
 
+This is a modified copy of [alicin/wamove](https://github.com/alicin/wamove). See [Credits](#credits) for the upstream contributions integrated on November 28, 2026.
+
 WhatsApp's own Android → iPhone transfer only works while setting up a new or erased iPhone, through the Move to iOS app. If the iPhone is already in use, the official answer is to reset it. wamove works around that by editing WhatsApp's data inside an iPhone backup on your Mac and restoring only that data.
 
 > [!WARNING]
@@ -143,6 +145,8 @@ uv run --group dev pytest
 The tests build small Android and iPhone databases and run the conversion end to end, no phones needed.
 
 ## Credits
+
+This repository includes Mykhailo Solovei’s [active-account fix](https://github.com/joanroig/wamove/commit/3bf79cd), Jonathan Lee’s [group-history fix](https://github.com/alicin/wamove/pull/7), and the media-path and thumbnail changes adapted from Eduardo Dantas’s [migration PR](https://github.com/alicin/wamove/pull/2).
 
 wamove started from [wabridge](https://github.com/parvesh-rm/wabridge) by Parvesh Kumar (GPL-3.0-or-later), whose ChatStorage writer, crypt15 reader and msgstore parser it adapts. Changes made in September 2026: a WhatsApp-only restore instead of a full one, encrypted backup support, corrected media paths, LID-aware group members and a trimmed command line. It also builds on:
 
