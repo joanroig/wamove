@@ -12,6 +12,7 @@ license = "GPL-3.0-or-later"
 license-files = ["LICENSE"]
 dependencies = [
     "cryptography>=41",
+    "pillow>=10",
     "pymobiledevice3>=11.19",
 ]
 

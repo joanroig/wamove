@@ -5,6 +5,8 @@ import shutil
 import subprocess
 from pathlib import Path
 
+from PIL import Image, ImageOps
+
 SIDE = 72
 
 
@@ -16,6 +18,20 @@ def dimensions(source: str) -> tuple[int, int] | None:
 
 
 def image(source: str, target: Path) -> tuple[int, int] | None:
+    try:
+        with Image.open(source) as picture:
+            oriented = ImageOps.exif_transpose(picture)
+            thumbnail = ImageOps.fit(oriented.convert("RGB"), (SIDE, SIDE), Image.Resampling.LANCZOS)
+            thumbnail.save(target, format="JPEG")
+            return oriented.size
+    except Image.DecompressionBombError:
+        return None
+    except (OSError, ValueError):
+        target.unlink(missing_ok=True)
+        return _sips_image(source, target)
+
+
+def _sips_image(source: str, target: Path) -> tuple[int, int] | None:
     size = dimensions(source)
     if not size:
         return None

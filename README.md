@@ -24,7 +24,7 @@ Nothing is uploaded anywhere. Both phones talk to the Mac over USB.
 - A Mac with the Xcode Command Line Tools (`xcode-select --install`)
 - [uv](https://docs.astral.sh/uv/getting-started/installation/) from Astral's standalone installer or `brew install uv`. uv installs Python 3.13 and the locked Python dependencies.
 - `adb` on your PATH from [Google's Android SDK Platform-Tools for Mac](https://developer.android.com/tools/releases/platform-tools#downloads) or `brew install --cask android-platform-tools`.
-- Optional [FFmpeg](https://formulae.brew.sh/formula/ffmpeg) (`brew install ffmpeg`) for video thumbnails. macOS provides `sips` for photo thumbnails.
+- Optional [FFmpeg](https://formulae.brew.sh/formula/ffmpeg) (`brew install ffmpeg`) for video thumbnails. Pillow makes photo thumbnails, with macOS `sips` as a fallback.
 - A USB cable for each phone
 - Free disk space for a full iPhone backup plus the Android media. `wamove doctor` shows both.
 - WhatsApp (not WhatsApp Business) on both phones, with the same phone number
