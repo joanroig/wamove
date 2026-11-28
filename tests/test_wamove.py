@@ -231,8 +231,21 @@ def test_prune(tmp_path: Path) -> None:
 def test_build_command(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, prefix: str) -> None:
     work = tmp_path / "work"
     (work / "android").mkdir(parents=True)
-    make_msgstore(work / "android" / "msgstore.db")
-    make_media(work / "android" / "Media")
+    msgstore_path = work / "android" / "msgstore.db"
+    make_msgstore(msgstore_path)
+    media = work / "android" / "Media"
+    make_media(media)
+    photo = media / "WhatsApp Images" / "IMG-001.jpg"
+    other_photo = photo.parent / "Sent" / photo.name
+    other_photo.parent.mkdir()
+    other_photo.write_bytes(b"same name, different photo")
+    old_timestamp_ms = 1_451_606_400_000
+    conn = sqlite3.connect(msgstore_path)
+    conn.execute("UPDATE message SET timestamp=? WHERE _id=102", (old_timestamp_ms,))
+    conn.execute("UPDATE message_media SET file_path=? WHERE message_row_id=102",
+                 (f"/sdcard/WhatsApp/Media/WhatsApp Images/{photo.name}",))
+    conn.commit()
+    conn.close()
     make_chatstorage(tmp_path / CHATSTORAGE)
     make_backup(work / "ios" / "pristine" / UDID, tmp_path / CHATSTORAGE, PASSWORD)
     if prefix:
@@ -253,11 +266,27 @@ def test_build_command(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, prefix: 
     assert chatstorage.verify(database) == []
     conn = sqlite3.connect(database)
     assert conn.execute("SELECT COUNT(*) FROM ZWAMESSAGE").fetchone()[0] == 13
-    path = conn.execute("SELECT ZMEDIALOCALPATH FROM ZWAMEDIAITEM WHERE ZMEDIALOCALPATH IS NOT NULL").fetchone()[0]
+    path, timestamp = conn.execute(
+        "SELECT i.ZMEDIALOCALPATH, m.ZMESSAGEDATE FROM ZWAMESSAGE m "
+        "JOIN ZWAMEDIAITEM i ON i.Z_PK=m.ZMEDIAITEM WHERE m.ZSTANZAID='K102'").fetchone()
     conn.close()
-    assert reference.get_entry_by_domain_and_path(WA_DOMAIN, prefix + "Message/" + path).read_bytes()
+    assert timestamp == chatstorage.cocoa(old_timestamp_ms)
+    assert reference.get_entry_by_domain_and_path(WA_DOMAIN, prefix + "Message/" + path).read_bytes() == photo.read_bytes()
     assert reference.get_entry_by_domain_and_path(WA_DOMAIN, prefix + CHATSTORAGE + "-wal").read_bytes() == b""
     assert reference.get_entry_by_domain_and_path(WA_DOMAIN, prefix + CHATSTORAGE + "-shm").read_bytes() == b""
+
+
+def test_media_lookup_refuses_ambiguous_and_outside_paths(tmp_path: Path) -> None:
+    media = tmp_path / "Media"
+    (media / "Sent").mkdir(parents=True)
+    (media / "photo.jpg").touch()
+    (media / "Sent" / "photo.jpg").touch()
+    outside = tmp_path / "outside.jpg"
+    outside.touch()
+    (media / "outside.jpg").symlink_to(outside)
+    assert chatstorage._locate("missing/photo.jpg", str(media)) is None
+    assert chatstorage._locate("../outside.jpg", str(media)) is None
+    assert chatstorage._locate("Media/outside.jpg", str(media)) is None
 
 
 def test_account_selection_fails_without_authoritative_preferences(tmp_path: Path) -> None:

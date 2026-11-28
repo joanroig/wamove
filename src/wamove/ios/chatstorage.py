@@ -9,7 +9,7 @@ import re
 import sqlite3
 import uuid
 from dataclasses import dataclass, field
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 from ..model import MEDIA_KINDS, Archive, Chat, Kind, Message
 from . import thumbs
@@ -96,22 +96,28 @@ def _section(ms: int) -> str:
 
 @functools.lru_cache(maxsize=4)
 def _media_index(root: str) -> dict[str, str]:
-    index: dict[str, str] = {}
+    index: dict[str, str | None] = {}
     for directory, _, files in os.walk(root):
         for name in files:
-            index.setdefault(name, os.path.join(directory, name))
-    return index
+            # A basename alone cannot identify a file when duplicates exist.
+            index[name] = None if name in index else os.path.join(directory, name)
+    return {name: path for name, path in index.items() if path is not None}
 
 
 def _locate(android_path: str | None, media_root: str) -> str | None:
     if not android_path:
         return None
-    relative = android_path.lstrip("/")
-    relative = relative[len("Media/"):] if relative.startswith("Media/") else relative
-    candidate = os.path.join(media_root, relative)
-    if os.path.isfile(candidate):
-        return candidate
-    return _media_index(media_root).get(os.path.basename(relative))
+    parts = PurePosixPath(android_path.replace("\\", "/")).parts
+    if "Media" in parts:
+        parts = parts[parts.index("Media") + 1:]
+    if not parts or ".." in parts or any(":" in part for part in parts):
+        return None
+    root = Path(media_root).resolve()
+    candidate = root.joinpath(*parts).resolve()
+    if candidate.is_relative_to(root) and candidate.is_file():
+        return str(candidate)
+    match = _media_index(str(root)).get(parts[-1])
+    return match if match and Path(match).resolve().is_relative_to(root) else None
 
 
 class Writer:
