@@ -26,7 +26,7 @@ Nothing is uploaded anywhere. Both phones talk to the Mac over USB.
 - A Mac with the Xcode Command Line Tools (`xcode-select --install`)
 - [uv](https://docs.astral.sh/uv/getting-started/installation/) from Astral's standalone installer or `brew install uv`. uv installs Python 3.13 and the locked Python dependencies.
 - `adb` on your PATH from [Google's Android SDK Platform-Tools for Mac](https://developer.android.com/tools/releases/platform-tools#downloads) or `brew install --cask android-platform-tools`.
-- Optional [FFmpeg](https://formulae.brew.sh/formula/ffmpeg) (`brew install ffmpeg`) for video thumbnails. Pillow makes photo thumbnails, with macOS `sips` as a fallback.
+- Optional [FFmpeg](https://formulae.brew.sh/formula/ffmpeg) (`brew install ffmpeg`) for video thumbnails; without it, wamove takes the first frame from macOS Quick Look. Pillow makes photo thumbnails, with macOS `sips` as a fallback.
 - A USB cable for each phone
 - Free disk space for a full iPhone backup plus the Android media. `wamove doctor` shows both.
 - WhatsApp (not WhatsApp Business) on both phones, with the same phone number
@@ -143,7 +143,7 @@ Tested in September 2026, from a Pixel 10 Pro XL to an iPhone on iOS 27.0: 64 on
 - **The restore is refused:** turn off Find My on the iPhone and run `wamove restore` again.
 - **WhatsApp is not in the iPhone backup:** install and register WhatsApp on the iPhone, then run `backup` again.
 
-For problems after a restore, such as duplicated photos, WhatsApp using too much space, WhatsApp crashing at launch or slow chats, see [docs/troubleshooting.md](docs/troubleshooting.md).
+For problems after a restore, such as duplicated photos, documents shown as "Untitled", an empty Links tab, WhatsApp using too much space, WhatsApp crashing at launch or slow chats, see [docs/troubleshooting.md](docs/troubleshooting.md).
 
 ## Development
 
